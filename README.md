@@ -11,30 +11,6 @@ The system tracks student activity on their machines via [ActivityWatch](https:/
 ---
 
 ## Architecture
-
-```
-ActivityWatch JSON exports
-        │
-        ▼
-┌──────────────────────────────────────────────────────┐
-│                  pipeline.py (CLI)                   │
-│                                                      │
-│  Step 1 │ parser_agent      → ActivityRecord objects │
-│  Step 2 │ base_points_agent → StudentScore (base)    │
-│  Step 3 │ bonus_points_agent→ behavioural bonuses    │
-│  Step 4 │ attendance_agent  → attendance rules       │
-│  Step 5 │ aggregator_agent  → JSON output            │
-│  Step 6 │ nucleus_push_agent→ POST to Nucleus API    │
-└──────────────────────────────────────────────────────┘
-        │
-        ▼
-  MiningOS Dashboard (index.html + app.js + styles.css)
-  ├── Leaderboard table (rank, active hours, total pts)
-  ├── Points Breakdown stacked bar chart (Chart.js)
-  ├── Weekly Trend cumulative line chart
-  └── Bonus & Exemption Summary panel
-```
-
 ---
 
 ## Agents
@@ -110,42 +86,14 @@ python pipeline.py --week 2026-05-09 --folder data/input/
 
 ### Serve the dashboard
 
-Any static file server works:
-
 ```bash
 python -m http.server 8080
 # open http://localhost:8080
 ```
 
-Or run the backend (if a Flask/FastAPI server is present) that handles `/upload` and `/results`.
-
 ---
 
 ## Project Structure
-
-```
-Internal-Currency-System/
-├── pipeline.py                  # CLI entry point
-├── models.py                    # ActivityRecord, StudentScore, AbsenceType
-├── agents/
-│   ├── aw_raw_parser.py         # Parses raw AW JSON → daily summaries
-│   ├── parser_agent.py          # Wraps parser; applies attendance & bonus flags
-│   ├── base_points_agent.py     # Base score calculation
-│   ├── bonus_points_agent.py    # Behavioural bonus application
-│   ├── attendance_agent.py      # Attendance rule enforcement
-│   ├── aggregator_agent.py      # Aggregates & writes output JSON
-│   └── nucleus_push_agent.py    # Pushes to Nucleus API
-├── config/
-│   └── scoring_config.json      # Thresholds, min hours, grade bands
-├── data/
-│   ├── input/                   # AW exports + bonus_input.json + medical_exceptions.json
-│   └── output/                  # Generated scores_<week>.json files
-├── index.html                   # MiningOS dashboard
-├── app.js                       # Dashboard logic (Chart.js, fetch, modals)
-├── styles.css                   # Dark theme stylesheet
-└── run.bat                      # Windows convenience runner
-```
-
 ---
 
 ## Tech Stack
